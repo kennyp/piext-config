@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import { parse } from "smol-toml";
 import { globalPath, localPath, writeAtomic } from "../src/config.ts";
 
-const NS = ["guard", "nudge", "tasks"];
+const NS = ["guard", "nudge", "tasks", "signal"];
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");
 // --keep: leave the old files in place (remove them yourself once all's well).
@@ -49,6 +49,10 @@ for (const ns of NS) {
   const from = join(homedir(), ".config", `piext-${ns}`, "config.toml");
   if (existsSync(from)) moves.push({ from, to: globalPath(), ns });
 }
+// signald is piext-signal's daemon: its own settings become the [signald]
+// table of the shared file (launch, idle_exit, [signald.slack], …).
+const signald = join(homedir(), ".config", "piext-signal", "signald.toml");
+if (existsSync(signald)) moves.push({ from: signald, to: globalPath(), ns: "signald" });
 for (const root of roots) {
   const found = execFileSync("find", [root, "-maxdepth", "6", "-path", "*/node_modules", "-prune", "-o", "-path", "*/.pi/*.toml", "-print"], { encoding: "utf8" });
   for (const from of found.split("\n").filter(Boolean)) {
