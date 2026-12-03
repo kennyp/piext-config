@@ -71,7 +71,8 @@ for (const m of moves) {
     continue;
   }
   const old = readFileSync(m.from, "utf8");
-  const nested = nest(m.ns, old);
+  const oldDoc = parse(old) as Record<string, unknown>;
+  const nested = m.ns in oldDoc ? old : nest(m.ns, old);
   const next = (t.text && !t.text.endsWith("\n\n") ? t.text.replace(/\n*$/, "\n\n") : t.text) + nested;
   // The table must come through unchanged.
   const want = JSON.stringify(parse(old)), got = JSON.stringify((parse(next) as Record<string, unknown>)[m.ns] ?? {});
